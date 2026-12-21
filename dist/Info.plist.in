@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The macOS app bundle's info file. "make app" fills in @VERSION@. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Liftplan</string>
+	<key>CFBundleDisplayName</key>
+	<string>Liftplan</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.sofar.liftplan</string>
+	<key>CFBundleExecutable</key>
+	<string>liftplan</string>
+	<key>CFBundleIconFile</key>
+	<string>liftplan</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@VERSION@</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.graphics-design</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright (C) 2026 &lt;sofar@foo-projects.org&gt;. GPL-3.0-or-later.</string>
+</dict>
+</plist>

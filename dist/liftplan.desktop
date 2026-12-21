@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Liftplan
+GenericName=Weaving Draft Editor
+Comment=Design weaving drafts and drive dobby looms
+Exec=liftplan %f
+MimeType=application/x-wif;
+Icon=liftplan
+StartupWMClass=liftplan
+Terminal=false
+Categories=Graphics;Engineering;
+Keywords=weaving;loom;dobby;draft;wif;

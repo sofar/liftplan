@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  MIME type for WIF (Weaving Information File) drafts.
+
+  WIF has no registered MIME type, so this uses the "x-" form for unregistered
+  types. A file counts as WIF when its name ends in .wif, or when it starts
+  with "[WIF]". The magic check allows 3 bytes of offset for a UTF-8 byte
+  order mark. PRONOM lists the format as fmt/2072.
+
+  WIF files are plain text in the same style as Windows .ini files, so the
+  type is marked as a kind of text/plain. Text editors can open them too.
+-->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-wif">
+    <comment>WIF weaving draft</comment>
+    <acronym>WIF</acronym>
+    <expanded-acronym>Weaving Information File</expanded-acronym>
+    <sub-class-of type="text/plain"/>
+    <generic-icon name="text-x-generic"/>
+    <glob pattern="*.wif"/>
+    <magic priority="60">
+      <match type="string" offset="0:3" value="[WIF]"/>
+    </magic>
+  </mime-type>
+</mime-info>

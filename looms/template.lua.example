@@ -1,0 +1,169 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- TEMPLATE loom driver. Copy this to "looms/<yourloom>.lua" and fill it in.
+--
+-- This file ends in ".lua.example" on purpose. The app loads only "*.lua"
+-- files, so the template never shows up in the loom picker. Give your copy a
+-- name that ends in ".lua" (for example "looms/megado.lua"). It then shows up
+-- on its own, with no rebuild. The built-in "Compu-Dobby II" driver
+-- (looms/dobby2.lua) is a complete, working example of everything below. Read
+-- it next to this file.
+--
+--
+-- HOW A DRIVER WORKS
+-- ------------------
+-- A driver is a plain Lua table. At load time it declares these fields:
+--
+--     M.transport   "serial" (default), "tcp", or "udp"
+--     M.config      transport line settings the host opens the port with
+--     M.options     user-facing settings, shown in the config window
+--
+-- It also has callbacks that the host calls during a live session:
+--
+--     on_connect(loom, state, settings)  once, right after the port opens
+--     on_byte(loom, state, byte)         once for every byte received
+--     on_reset(loom, state)              optional, when the user presses
+--                                        "Reset loom" while connected
+--
+-- `state`    a scratch table that lasts for one connection. Keep protocol
+--            state here, for example handshake flags and parse buffers.
+--            Don't keep it in globals.
+-- `settings` the final option values, keyed by each option's `key`.
+--
+-- `loom` is the host object. Its WHOLE API is these five methods:
+--
+--     loom:send(bytes)        write a raw byte string to the transport
+--     loom:shafts()           array of shafts raised for the current pick
+--     loom:emit(kind [,text]) report to the UI:
+--                               "test_passed" | "test_failed" | "arm_up"
+--                               | "arm_down"   typed events the UI acts on
+--                               "error"        a problem shown to the user.
+--                                              The session stays open. Call
+--                                              loom:stop() to end it.
+--                               "ready" | "status" | anything else
+--                                              shown as status text. This is
+--                                              `text`, or the kind if there
+--                                              is no text.
+--     loom:log(text)          write an info log line (for diagnostics)
+--     loom:stop()             end the session (disconnect)
+--
+--
+-- THE WEAVING CYCLE
+-- -----------------
+-- A pick is a set of raised shafts. The loom sets the pace. It sends a signal
+-- when its arm goes DOWN ("open the next shed now") and when it goes UP ("this
+-- pick has been woven, move on"). The usual flow goes like this:
+--
+--   1. on_connect: start a handshake if the loom needs one.
+--   2. on_byte sees the loom's "arm down" signal. Encode loom:shafts() for the
+--      current pick and loom:send() it. Then call loom:emit("arm_down").
+--   3. on_byte sees "arm up". Call loom:emit("arm_up"), and the UI moves to
+--      the next pick.
+--
+-- Everything below marked TODO depends on your loom. Get the real values from
+-- your loom's protocol manual or from a serial capture. The structure works
+-- for any loom.
+--
+-- WHERE TO FIND A PROTOCOL
+-- ------------------------
+-- If you are reverse-engineering a loom, existing open-source loom software is
+-- the best reference. For AVL Compu-Dobby looms (I/II/III/IV), the DrawBoy
+-- project is a clear worked example. looms/compudobby4.lua in this repo is
+-- based on it and carries its license notice.
+--
+--     DrawBoy: https://github.com/MtnViewJohn/DrawBoy
+--     Copyright (c) 2024 Mark Lentczner and John Horigan, BSD 2-Clause.
+
+local M = {}
+
+-- 0. NAME --------------------------------------------------------------------
+-- The name shown in the loom picker. This is optional. Without it, the app
+-- uses the file name. For example, "myloom.lua" shows as "myloom". Set this to
+-- something easy to read.
+M.name = "My Loom (make & model)"
+
+-- 1. TRANSPORT ---------------------------------------------------------------
+-- How this loom connects. Serial (RS-232 or USB-serial) is by far the most
+-- common.
+M.transport = "serial"          -- "serial" | "tcp" | "udp"
+
+-- 2. LINE SETTINGS -----------------------------------------------------------
+-- data_bits / parity / stop_bits / baud apply only to "serial".
+-- read_timeout_ms applies to every transport. Leave out any key to use the
+-- default (8N1, 100ms).
+M.config = {
+  data_bits = 8,                -- 5 | 6 | 7 | 8
+  parity = "none",              -- "none" | "odd" | "even"
+  stop_bits = 1,                -- 1 | 2
+  read_timeout_ms = 100,        -- how long a read waits before it returns
+  -- baud = 9600,               -- default for the baud option below
+}
+
+-- 3. OPTIONS -----------------------------------------------------------------
+-- User-facing settings shown in the config window. Each needs a `key`, a
+-- `label` and a `type`. The type is "number" | "text" | "bool" | "enum". Each
+-- also needs a `default`, plus extras for its type (number min/max, enum
+-- choices). The values arrive as `settings`. For a serial driver the host adds
+-- a "baud" option on its own, with its starting value from M.config.baud. You
+-- only need to declare it if you want your own limits. An option declared with
+-- key "baud" replaces the built-in one in the same spot.
+M.options = {
+  -- { key = "baud", label = "Baud rate", type = "number", default = 9600, min = 300, max = 115200 },
+  -- { key = "shed", label = "Shed", type = "enum", default = "rising",
+  --   choices = { "rising", "sinking" } },
+}
+
+-- 4. PROTOCOL CONSTANTS ------------------------------------------------------
+-- TODO: replace with your loom's real byte values.
+-- local CMD_RESET   = 0x00     -- a byte we SEND to the loom
+-- local RX_ARM_DOWN = 0x62     -- a byte we RECEIVE from the loom
+-- local RX_ARM_UP   = 0x61
+
+-- 5. SHAFT ENCODING ----------------------------------------------------------
+-- Turn the set of raised shafts into the exact bytes your loom expects on its
+-- solenoid or lift bus. The Dobby II packs four shafts into each byte, with a
+-- group tag. Your loom may use a plain bitmask, one byte per shaft, ASCII, or
+-- something else.
+local function encode_shed(shafts)
+  -- TODO: build and return the wire bytes for these raised shafts.
+  -- Example. This builds a little-endian bitmask, one bit per shaft (shaft 1
+  -- is bit 0):
+  --   local mask = 0
+  --   for _, s in ipairs(shafts) do mask = mask | (1 << (s - 1)) end
+  --   return string.char(mask & 0xff, (mask >> 8) & 0xff)
+  return ""
+end
+
+-- 6. CALLBACKS ---------------------------------------------------------------
+
+-- Called once when the connection opens. Start a handshake if the loom needs
+-- one. Also set up any state you will parse against later.
+function M.on_connect(loom, state, settings)
+  state.ready = false
+  -- loom:send(string.char(CMD_RESET))
+  -- If the loom needs no handshake, you can mark it ready right away:
+  --   state.ready = true
+  --   loom:emit("ready")
+end
+
+-- Called for every byte received. Keep a small state machine here. Act on the
+-- arm signals only after the loom is ready.
+function M.on_byte(loom, state, byte)
+  -- TODO: turn the loom's bytes into actions. Here is a sketch:
+  --
+  -- if byte == RX_ARM_DOWN then
+  --   if state.ready then
+  --     loom:send(encode_shed(loom:shafts()))
+  --     loom:emit("arm_down")
+  --   end
+  -- elseif byte == RX_ARM_UP then
+  --   if state.ready then loom:emit("arm_up") end
+  -- end
+end
+
+-- Optional. Called when the user presses "Reset loom" in the UI while
+-- connected. Send whatever your loom needs to get back to a known state.
+function M.on_reset(loom, state)
+  -- loom:send(string.char(CMD_RESET))
+end
+
+return M

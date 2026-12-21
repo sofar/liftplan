@@ -1,0 +1,29 @@
+[package]
+name = "liftplan"
+version = "0.1.0"
+edition = "2021"
+description = "Weaving draft editor and dobby loom controller"
+license = "GPL-3.0-or-later"
+readme = "README.md"
+repository = "https://github.com/sofar/liftplan"
+keywords = ["weaving", "loom", "dobby", "wif", "textile"]
+categories = ["gui", "hardware-support"]
+
+[dependencies]
+eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui = "0.33"
+# On Wayland desktops without server-side window borders (GNOME), winit draws
+# the title bar itself. This feature lets it draw the title text.
+winit = { version = "0.30", default-features = false, features = ["wayland-csd-adwaita"] }
+serialport = "4.8"
+rfd = "0.17"
+anyhow = "1"
+log = "0.4"
+env_logger = "0.11"
+mlua = { version = "0.12.2", features = ["lua54", "vendored"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 2
