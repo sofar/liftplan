@@ -27,3 +27,6 @@ winresource = "0.1"
 
 [profile.release]
 opt-level = 2
+# Leave out symbol names. This makes the program about a quarter smaller. A
+# crash backtrace then shows addresses in place of function names.
+strip = true

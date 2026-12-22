@@ -28,3 +28,6 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
       - run: cargo test --locked
       - run: cargo build --release --locked
+      - name: Check that liftplan.exe is a GUI program with no runtime DLLs
+        if: runner.os == 'Windows'
+        run: python dist/check-windows-exe.py target/release/liftplan.exe

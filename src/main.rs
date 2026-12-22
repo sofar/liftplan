@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// On Windows, build release copies as a GUI program. Then starting Liftplan
+// doesn't open a console window next to it. Debug builds keep the console, so
+// log output stays easy to see.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod app;
 mod loom;
 mod model;
@@ -52,7 +56,28 @@ fn parse_args() -> Option<std::path::PathBuf> {
     file
 }
 
+/// A Windows GUI program has no console of its own. When Liftplan is started
+/// from a Command Prompt or PowerShell, use that window, so `--help`,
+/// `--version` and log output still show up there. When started from the
+/// Start menu or a file, there is no such window and this does nothing.
+#[cfg(windows)]
+fn attach_parent_console() {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn AttachConsole(process_id: u32) -> i32;
+    }
+    // ATTACH_PARENT_PROCESS in the Windows API.
+    const PARENT_PROCESS: u32 = u32::MAX;
+    // SAFETY: AttachConsole takes a plain number and changes no Rust state.
+    // It fails harmlessly when there is no parent console.
+    unsafe {
+        AttachConsole(PARENT_PROCESS);
+    }
+}
+
 fn main() -> eframe::Result<()> {
+    #[cfg(windows)]
+    attach_parent_console();
     env_logger::init();
     let file = parse_args();
 

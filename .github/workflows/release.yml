@@ -60,6 +60,8 @@ jobs:
         run: echo "VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)" >> "$GITHUB_ENV"
       - run: cargo test --locked
       - run: cargo build --release --locked
+      - name: Check that liftplan.exe is a GUI program with no runtime DLLs
+        run: python dist/check-windows-exe.py target/release/liftplan.exe
       - name: Build the installer
         shell: pwsh
         run: |

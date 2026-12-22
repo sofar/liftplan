@@ -36,7 +36,7 @@ BIN      := target/release/$(NAME)$(EXE)
 # A release tarball has the built program but no source code. Then there is
 # nothing to rebuild from, so `make install` uses the program as it is.
 ifneq ($(wildcard Cargo.toml),)
-SOURCES  := Cargo.toml Cargo.lock build.rs assets/icon-256.png $(shell find src looms -type f)
+SOURCES  := Cargo.toml Cargo.lock build.rs assets/icon-256.png $(wildcard .cargo/config.toml) $(shell find src looms -type f)
 endif
 DRIVERS  := $(filter-out looms/dobby2.lua,$(wildcard looms/*.lua))
 VERSION  := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml 2>/dev/null | head -n 1)
@@ -134,6 +134,8 @@ version:
 # Build a Linux release tarball, target/liftplan-<version>-linux-<arch>.tar.gz.
 # It holds the built program and the files `make install` needs, laid out the
 # same way as the source tree. So `sudo make install` works from inside it.
+# The files are stored as owned by root, so unpacking with sudo doesn't give
+# them to whatever user built the tarball.
 TARNAME := $(NAME)-$(VERSION)-linux-$(shell uname -m)
 TARDIR  := target/$(TARNAME)
 
@@ -145,5 +147,5 @@ tarball: $(BIN)
 	$(INSTALL) -m 644 $(DRIVERS) looms/template.lua.example "$(TARDIR)/looms/"
 	$(INSTALL) -m 644 assets/$(NAME).svg $(foreach n,$(ICON_SIZES),assets/icon-$(n).png) "$(TARDIR)/assets/"
 	$(INSTALL) -m 644 dist/$(NAME).desktop dist/$(NAME)-mime.xml dist/THIRD-PARTY-LICENSES.txt "$(TARDIR)/dist/"
-	tar -C target -czf "$(TARDIR).tar.gz" "$(TARNAME)"
+	tar -C target --owner=0 --group=0 --numeric-owner -czf "$(TARDIR).tar.gz" "$(TARNAME)"
 	@echo "Built $(TARDIR).tar.gz"

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# On Windows, link the C runtime into the program. Without this, liftplan.exe
+# needs VCRUNTIME140.dll, and a Windows PC without the Visual C++ runtime
+# can't start it. Lua is C code, so it gets the same setting.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
