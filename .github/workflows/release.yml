@@ -28,7 +28,7 @@ jobs:
     # more distros. Move this up when GitHub retires the image.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Install build packages
         run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
@@ -42,7 +42,7 @@ jobs:
           fi
       - run: make test
       - run: make tarball
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: target/liftplan-*-linux-*.tar.gz
@@ -54,7 +54,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Read the version
         run: echo "VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)" >> "$GITHUB_ENV"
@@ -80,7 +80,7 @@ jobs:
           cp LICENSE "target/$d/LICENSE.txt"
           cp README.md dist/THIRD-PARTY-LICENSES.txt "target/$d/"
           cd target && 7z a -tzip "$d.zip" "$d"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: |
@@ -91,7 +91,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
@@ -115,7 +115,7 @@ jobs:
           v="$(make -s version)"
           cd target
           ditto -c -k --keepParent Liftplan.app "Liftplan-$v-macos.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: target/Liftplan-*-macos.zip
@@ -128,7 +128,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: out
           merge-multiple: true
