@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Build Liftplan for Linux, Windows and macOS.
+#
+# Push a tag such as v0.1.0 to build all three and attach them to a draft
+# GitHub Release. Look over the draft, then publish it by hand. The tag must
+# match the version in Cargo.toml.
+#
+# "Run workflow" on the Actions tab builds the same files without making a
+# release. They show up as downloads on the run's page.
+#
+# None of the builds are signed. Windows and macOS warn the first time
+# someone opens them. The README explains how to get past that.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    # An older Ubuntu links against an older glibc, so the program runs on
+    # more distros. Move this up when GitHub retires the image.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install build packages
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
+      - name: Check that the tag matches Cargo.toml
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          want="v$(make -s version)"
+          if [ "$want" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match Cargo.toml version $want"
+            exit 1
+          fi
+      - run: make test
+      - run: make tarball
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: target/liftplan-*-linux-*.tar.gz
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Read the version
+        run: echo "VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)" >> "$GITHUB_ENV"
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+          & $iscc.FullName "/DAppVersion=$env:VERSION" dist\liftplan.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build the portable zip
+        run: |
+          d="liftplan-$VERSION-windows-x86_64"
+          mkdir -p "target/$d/looms"
+          cp target/release/liftplan.exe "target/$d/"
+          # The Compu-Dobby II driver is built into the program.
+          for f in looms/*.lua looms/template.lua.example; do
+            [ "$f" = looms/dobby2.lua ] || cp "$f" "target/$d/looms/"
+          done
+          cp LICENSE "target/$d/LICENSE.txt"
+          cp README.md dist/THIRD-PARTY-LICENSES.txt "target/$d/"
+          cd target && 7z a -tzip "$d.zip" "$d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            target/LiftplanSetup-*.exe
+            target/liftplan-*-windows-*.zip
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - run: make test
+      - name: Build one program for Apple Silicon and Intel Macs
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+          mkdir -p target/release
+          lipo -create -output target/release/liftplan \
+            target/aarch64-apple-darwin/release/liftplan \
+            target/x86_64-apple-darwin/release/liftplan
+      - run: make app
+      - name: Sign with an ad-hoc signature
+        # This is no developer signature. It only makes the bundle whole, so
+        # macOS shows its normal "unknown developer" prompt instead of
+        # calling the app damaged.
+        run: codesign --force --deep --sign - target/Liftplan.app
+      - name: Zip the app
+        run: |
+          v="$(make -s version)"
+          cd target
+          ditto -c -k --keepParent Liftplan.app "Liftplan-$v-macos.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: target/Liftplan-*-macos.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Liftplan ${GITHUB_REF_NAME#v}" \
+            --generate-notes \
+            --draft

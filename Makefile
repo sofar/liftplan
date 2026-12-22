@@ -33,10 +33,15 @@ else
 endif
 
 BIN      := target/release/$(NAME)$(EXE)
+# A release tarball has the built program but no source code. Then there is
+# nothing to rebuild from, so `make install` uses the program as it is.
+ifneq ($(wildcard Cargo.toml),)
 SOURCES  := Cargo.toml Cargo.lock build.rs assets/icon-256.png $(shell find src looms -type f)
+endif
 DRIVERS  := $(filter-out looms/dobby2.lua,$(wildcard looms/*.lua))
+VERSION  := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml 2>/dev/null | head -n 1)
 
-.PHONY: all build test run clean notices install uninstall app
+.PHONY: all build test run clean notices install uninstall app tarball version
 
 all: build
 
@@ -58,7 +63,6 @@ clean:
 # install it. The drivers go inside the bundle, in Contents/Resources/looms.
 # This works on any system, but the program inside only runs on the system
 # that built it.
-VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
 APP     := target/Liftplan.app
 
 app: $(BIN)
@@ -122,3 +126,24 @@ uninstall:
 ifneq ($(filter Darwin Windows,$(UNAME)),$(UNAME))
 	$(refresh_desktop)
 endif
+
+# Print the version from Cargo.toml. The release workflow uses this.
+version:
+	@echo $(VERSION)
+
+# Build a Linux release tarball, target/liftplan-<version>-linux-<arch>.tar.gz.
+# It holds the built program and the files `make install` needs, laid out the
+# same way as the source tree. So `sudo make install` works from inside it.
+TARNAME := $(NAME)-$(VERSION)-linux-$(shell uname -m)
+TARDIR  := target/$(TARNAME)
+
+tarball: $(BIN)
+	rm -rf "$(TARDIR)" "$(TARDIR).tar.gz"
+	$(INSTALL) -d "$(TARDIR)/target/release" "$(TARDIR)/looms" "$(TARDIR)/assets" "$(TARDIR)/dist"
+	$(INSTALL) -m 755 "$(BIN)" "$(TARDIR)/target/release/"
+	$(INSTALL) -m 644 Makefile README.md LICENSE "$(TARDIR)/"
+	$(INSTALL) -m 644 $(DRIVERS) looms/template.lua.example "$(TARDIR)/looms/"
+	$(INSTALL) -m 644 assets/$(NAME).svg $(foreach n,$(ICON_SIZES),assets/icon-$(n).png) "$(TARDIR)/assets/"
+	$(INSTALL) -m 644 dist/$(NAME).desktop dist/$(NAME)-mime.xml dist/THIRD-PARTY-LICENSES.txt "$(TARDIR)/dist/"
+	tar -C target -czf "$(TARDIR).tar.gz" "$(TARNAME)"
+	@echo "Built $(TARDIR).tar.gz"

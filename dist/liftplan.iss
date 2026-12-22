@@ -1,12 +1,19 @@
+; The release workflow passes the version from Cargo.toml with
+; /DAppVersion=x.y.z. A plain build uses the version below.
+#ifndef AppVersion
+  #define AppVersion "0.1.0"
+#endif
+
 [Setup]
 AppName=Liftplan
-AppVersion=0.1.0
+AppVersion={#AppVersion}
 AppPublisher=sofar@foo-projects.org
 AppPublisherURL=https://github.com/sofar/liftplan
 AppSupportURL=https://github.com/sofar/liftplan/issues
 DefaultDirName={autopf}\Liftplan
 DefaultGroupName=Liftplan
-OutputBaseFilename=LiftplanSetup
+OutputDir=..\target
+OutputBaseFilename=LiftplanSetup-{#AppVersion}
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern

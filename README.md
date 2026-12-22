@@ -41,6 +41,26 @@ The source code and issue tracker are at
 To add a loom, copy `looms/template.lua.example`. Its comments explain every
 part of a driver.
 
+## Download
+
+Ready-built copies for Linux, Windows and macOS are on the
+[releases page](https://github.com/sofar/liftplan/releases).
+
+- **Linux:** unpack `liftplan-<version>-linux-x86_64.tar.gz`, go into the
+  folder, and run `sudo make install`. You need `make`, but no compiler.
+- **Windows:** run `LiftplanSetup-<version>.exe`. If you'd rather not install
+  anything, use the `.zip` and run `liftplan.exe` from the unpacked folder.
+- **macOS:** unzip `Liftplan-<version>-macos.zip` and drag `Liftplan.app` to
+  your Applications folder. It runs on both Apple Silicon and Intel Macs.
+
+These builds aren't signed, so Windows and macOS warn you the first time:
+
+- On Windows, a blue "Windows protected your PC" box may show. Click
+  **More info**, then **Run anyway**.
+- On macOS, the first open is blocked. Open **System Settings**, go to
+  **Privacy & Security**, and click **Open Anyway** next to the Liftplan
+  message.
+
 ## Build and install
 
 You need these to build Liftplan:
@@ -83,6 +103,7 @@ Other make targets:
 - `make test` runs the tests.
 - `make run` builds and starts Liftplan.
 - `make clean` deletes the build output.
+- `make tarball` builds the Linux release tarball in `target/`.
 - `make notices` rebuilds `dist/THIRD-PARTY-LICENSES.txt`. Run it after you
   change any dependency.
 
