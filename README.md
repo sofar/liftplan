@@ -5,6 +5,9 @@ computer controls. It saves drafts as
 [WIF](https://github.com/WIF-Format/WIFStandard) files, the common format
 that most weaving programs can open.
 
+**New to Liftplan?** The [Liftplan website](https://sofar.github.io/liftplan/)
+shows how to install and use it, step by step, with pictures.
+
 The source code and issue tracker are at
 <https://github.com/sofar/liftplan>.
 

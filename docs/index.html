@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liftplan: free weaving software for dobby looms</title>
+<meta name="description" content="Liftplan is a free program for Windows, Mac and Linux. Draw a weaving draft, see the cloth, and weave it on your computer-controlled dobby loom.">
+<meta property="og:title" content="Liftplan">
+<meta property="og:description" content="Free weaving software. Draw a draft, see the cloth, and weave it on your dobby loom.">
+<meta property="og:image" content="https://sofar.github.io/liftplan/img/fabric.png">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="img/icon.png" alt="" width="44" height="44">Liftplan</a>
+  <nav>
+    <a href="#try">Try it</a>
+    <a href="#install">Install</a>
+    <a href="#use">How to use it</a>
+    <a href="#loom">Your loom</a>
+    <a href="#help">Help</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap two">
+    <div>
+      <h1>Design your cloth, then weave it on your dobby loom</h1>
+      <p>Liftplan is an Open Source and completely free program for weavers. Draw your draft on the screen and see the cloth as you work. Then connect your loom, and Liftplan lifts the right shafts for every pick.</p>
+      <p><a class="button" id="main-download" href="#install">Download Liftplan</a></p>
+      <p class="small">Free, with no sign-up. For Windows, Mac and Linux computers.</p>
+    </div>
+    <img src="img/fabric.png" alt="The Liftplan window, showing a brown and white houndstooth draft drawn as woven cloth." width="1060" height="830">
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <h2>Try it here first</h2>
+    <p>This is a small draft like the ones in Liftplan. You can't break anything, so click any square and watch the cloth change.</p>
+    <div class="demo">
+      <div>
+        <canvas id="draft" role="img" aria-label="A small weaving draft. The threading is at the top, the tie-up at the top right, the treadling at the right, and the cloth fills the rest."></canvas>
+        <p id="hint" aria-live="polite">Click a square to begin.</p>
+      </div>
+      <div class="controls">
+        <h3>Start with a pattern</h3>
+        <div class="row" id="patterns"></div>
+        <h3>Pick a color</h3>
+        <p>Then click the colored strips along the top and right side.</p>
+        <div class="row" id="colors"></div>
+        <h3>Weave</h3>
+        <p>On a real loom, your foot does this.</p>
+        <button class="button" id="treadle" type="button">Press the treadle</button>
+        <p id="pick" aria-live="polite"></p>
+      </div>
+    </div>
+    <noscript><p><strong>This part needs JavaScript, which is turned off in your browser.</strong> The rest of the page works without it.</p></noscript>
+  </div>
+</section>
+
+<section id="install" class="tint">
+  <div class="wrap">
+    <h2>Install Liftplan</h2>
+    <p>Which kind of computer do you have?</p>
+    <div class="row" id="systems" hidden>
+      <button type="button" data-os="windows" aria-pressed="false">Windows</button>
+      <button type="button" data-os="mac" aria-pressed="false">Mac</button>
+      <button type="button" data-os="linux" aria-pressed="false">Linux</button>
+    </div>
+    <p id="guess" class="small" hidden></p>
+
+    <div class="os" id="os-windows">
+      <h3>On Windows</h3>
+      <ol class="steps">
+        <li>
+          <p>Click this button. Your browser saves a file, usually in your <b>Downloads</b> folder.</p>
+          <p><a class="button" data-file="^LiftplanSetup-.*\.exe$" href="https://github.com/sofar/liftplan/releases/download/v0.1.2/LiftplanSetup-0.1.2.exe">Download for Windows</a></p>
+          <p class="note">If your browser says the file isn't commonly downloaded, choose <b>Keep</b>. You may have to click the three dots next to the file to see that choice.</p>
+        </li>
+        <li><p>Open your <b>Downloads</b> folder and double-click the file whose name starts with <b>LiftplanSetup</b>.</p></li>
+        <li>
+          <p>A blue box may say <b>Windows protected your PC</b>. Click <b>More info</b>, then <b>Run anyway</b>.</p>
+          <p class="note">Windows shows this for programs that haven't paid for a signing certificate. Liftplan is one of them.</p>
+        </li>
+        <li><p>If Windows asks whether to allow the app to make changes, click <b>Yes</b>.</p></li>
+        <li><p>Accept the license, then click <b>Next</b> on each page and <b>Install</b> at the end. The choices already ticked are fine.</p></li>
+        <li><p>Click <b>Finish</b>. Next time, double-click the Liftplan picture on your desktop.</p></li>
+      </ol>
+    </div>
+
+    <div class="os" id="os-mac">
+      <h3>On a Mac</h3>
+      <ol class="steps">
+        <li>
+          <p>Click this button. Your browser saves a file in your <b>Downloads</b> folder.</p>
+          <p><a class="button" data-file="-macos\.zip$" href="https://github.com/sofar/liftplan/releases/download/v0.1.2/Liftplan-0.1.2-macos.zip">Download for Mac</a></p>
+        </li>
+        <li><p>Open <b>Downloads</b>. If you see a file ending in <b>.zip</b>, double-click it. The <b>Liftplan</b> app appears next to it.</p></li>
+        <li><p>Drag <b>Liftplan</b> onto <b>Applications</b> at the left side of the window.</p></li>
+        <li><p>Open <b>Applications</b> and double-click <b>Liftplan</b>. The first time, your Mac refuses to open it. Close that message, and don't move the app to the Trash.</p></li>
+        <li>
+          <p>Open the Apple menu at the top left of the screen and choose <b>System Settings</b>. Click <b>Privacy &amp; Security</b>, scroll down to the message about Liftplan, and click <b>Open Anyway</b>.</p>
+          <p class="note">You only do this once. Your Mac does this for apps whose maker isn't registered with Apple.</p>
+        </li>
+      </ol>
+      <p>The Mac version hasn't been tested much yet. If something goes wrong, please <a href="#help">tell us</a>.</p>
+    </div>
+
+    <div class="os" id="os-linux">
+      <h3>On Linux</h3>
+      <ol class="steps">
+        <li>
+          <p>Download the file. It's for ordinary 64-bit Intel and AMD computers.</p>
+          <p><a class="button" data-file="-linux-x86_64\.tar\.gz$" href="https://github.com/sofar/liftplan/releases/download/v0.1.2/liftplan-0.1.2-linux-x86_64.tar.gz">Download for Linux</a></p>
+        </li>
+        <li>
+          <p>Open a terminal and type these lines. You need the <code>make</code> program, but no compiler.</p>
+<pre>cd ~/Downloads
+tar xf liftplan-*-linux-x86_64.tar.gz
+cd liftplan-*-linux-x86_64/
+sudo make install</pre>
+        </li>
+        <li><p>Open <b>Liftplan</b> from your applications menu.</p></li>
+      </ol>
+    </div>
+    <p class="small">You need a desktop or laptop computer. Liftplan doesn't run on phones or tablets such as an iPad.</p>
+  </div>
+</section>
+
+<section id="use">
+  <div class="wrap">
+    <h2>How to use it</h2>
+
+    <h3>Find your way around</h3>
+    <p>The first time you open Liftplan, you see a houndstooth draft. You can practice on it.</p>
+    <div class="tour">
+      <div class="shot" id="tour">
+        <img src="img/edit.png" alt="The Liftplan window with six numbered areas, explained in the list." width="1060" height="830">
+        <span class="pin" aria-hidden="true" style="left:72%;top:2.4%">1</span>
+        <span class="pin" aria-hidden="true" style="left:28%;top:10.6%">2</span>
+        <span class="pin" aria-hidden="true" style="left:66.5%;top:10.6%">3</span>
+        <span class="pin" aria-hidden="true" style="left:58.9%;top:50%">4</span>
+        <span class="pin" aria-hidden="true" style="left:28%;top:50%">5</span>
+        <span class="pin" aria-hidden="true" style="left:96%;top:4.6%">6</span>
+      </div>
+      <ol class="keys">
+        <li><b>Buttons.</b> Open and save drafts, undo mistakes, and switch between Edit, Weave and Thread.</li>
+        <li><b>Threading.</b> Which shaft each warp thread goes on.</li>
+        <li><b>Tie-up.</b> Which shafts each treadle lifts.</li>
+        <li><b>Treadling.</b> Which treadle you press for each pick.</li>
+        <li><b>The cloth.</b> Liftplan draws this for you. Clicking it changes nothing.</li>
+        <li><b>Settings.</b> Size, zoom, colors and your loom.</li>
+      </ol>
+    </div>
+
+    <div class="cards">
+      <div>
+        <h3>Open a draft you already have</h3>
+        <p>Click <b>Open...</b> and choose your file. Liftplan opens WIF files, whose names end in <b>.wif</b>. Most weaving programs can save them.</p>
+      </div>
+      <div>
+        <h3>Start a new draft</h3>
+        <p>Click <b>New</b>. Under <b>Draft Settings</b> on the right, set the number of shafts, treadles, warp ends and picks. Then click squares to fill in the threading, tie-up and treadling.</p>
+      </div>
+      <div>
+        <h3>Change the colors</h3>
+        <p>Click a color under <b>Palette</b>. Then click the thin strip above the threading to color a warp thread, or the strip on the right to color a pick. Hold the mouse button and drag to color many at once.</p>
+      </div>
+      <div>
+        <h3>See it as cloth</h3>
+        <p>Click <b>Fabric</b> at the top to see threads in place of squares. Click <b>Grid</b> to hide the lines. Click either one again to go back.</p>
+      </div>
+      <div>
+        <h3>Fix a mistake</h3>
+        <p>Click <b>Undo</b>. You can click it many times to go back step by step. <b>Redo</b> puts a change back.</p>
+      </div>
+      <div>
+        <h3>Save your work</h3>
+        <p>Click <b>Save</b>. The first time, Liftplan asks for a name and a folder. A star, as in <b>Save *</b>, means you have changes that aren't saved yet.</p>
+      </div>
+    </div>
+    <h3>Using a lift plan</h3>
+    <p>If you'd rather choose the shafts for each pick than work with treadles, click <b>Lift plan</b> next to <b>Draft</b> on the right. Click <b>Tie-up</b> to go back. The cloth stays the same.</p>
+  </div>
+</section>
+
+<section id="loom" class="tint">
+  <div class="wrap">
+    <h2>Weave on your loom</h2>
+    <p>Liftplan works with these looms:</p>
+    <ul class="looms">
+      <li>AVL Compu-Dobby I</li><li>AVL Compu-Dobby II</li><li>AVL Compu-Dobby III</li><li>AVL Compu-Dobby IV and 4.5</li>
+    </ul>
+    <p>No computer-controlled loom? You can still design drafts. In <b>Weave</b> you can also follow along on the screen by clicking <b>Next pick</b>.</p>
+
+    <h3>Connect the loom</h3>
+    <div class="two wide">
+      <ol class="steps">
+        <li><p>Plug the loom's cable into your computer and turn the loom on.</p></li>
+        <li><p>In Liftplan, look at the right side under <b>Loom</b>. Next to <b>Driver</b>, choose your loom.</p></li>
+        <li><p>Click <b>Configure&hellip;</b>. Next to <b>Device</b>, choose the port your loom is plugged into. On Windows it has a name like <b>COM3</b>.</p></li>
+        <li><p>Set <b>Shaft count</b> to the number of shafts on your loom. Leave the other settings alone. Close the small window with the <b>&times;</b> in its corner.</p></li>
+        <li><p>Click <b>Connect</b>. The bottom of the window shows the port after <b>Loom:</b> when it's connected.</p></li>
+      </ol>
+      <div class="pair">
+        <img src="img/connect.png" alt="The Loom part of the settings, with the Driver list and the Configure and Connect buttons." loading="lazy" width="300" height="135">
+        <img src="img/configure.png" alt="The Configure window, with the device set to COM3 and boxes for baud rate and shaft count." loading="lazy" width="475" height="152">
+      </div>
+    </div>
+    <p class="note">Not sure which port is right? Look at the list, unplug the loom's cable, and click <b>Refresh</b>. The name that disappears is your loom. Plug it back in and click <b>Refresh</b> again.</p>
+
+    <h3>Thread the loom</h3>
+    <div class="two wide">
+      <div>
+        <p>Click <b>Thread</b> at the top. Liftplan marks one warp thread and shows its shaft. If the loom is connected, it lifts that shaft for you.</p>
+        <p>Start with thread 1, on the right. Press and release the treadle to go to the next thread. Without a loom, click <b>Next thread</b>.</p>
+        <p>To continue somewhere else, click that thread in the draft.</p>
+      </div>
+      <img src="img/thread.png" alt="Thread mode, with one column of the draft marked and its shaft number at the right." loading="lazy" width="1060" height="830">
+    </div>
+
+    <h3>Weave</h3>
+    <div class="two wide">
+      <ol class="steps">
+        <li><p>Click <b>Weave</b> at the top.</p></li>
+        <li><p>Liftplan asks you to reset the loom. Press the treadle once and let it go, without weaving.</p></li>
+        <li><p>Now weave. Each time you press the treadle, the loom lifts the shafts for the next pick. The marked row shows where you are.</p></li>
+        <li><p>After the last pick, the pattern starts again from the top.</p></li>
+      </ol>
+      <div class="pair">
+        <img src="img/weave.png" alt="Weave mode, with the current pick marked as a row across the draft." loading="lazy" width="1060" height="830">
+        <img src="img/resetloom.png" alt="The message that asks you to press the treadle once and release it." loading="lazy" width="459" height="144">
+      </div>
+    </div>
+    <p>Lost your place, or stopping for the day? Write down the pick number shown at the bottom. To go back to it, click that row. If the loom is connected, press and release the treadle once before you weave on.</p>
+  </div>
+</section>
+
+<section id="help">
+  <div class="wrap">
+    <h2>Questions and help</h2>
+    <details><summary>Is it really free?</summary><p>Yes. Liftplan costs nothing, and you can share it with anyone. It's free software under the GNU General Public License.</p></details>
+    <details><summary>Is it safe to click past the warning?</summary><p>The warning means Windows or macOS doesn't know who made the program. It doesn't mean they found something wrong. Only click past it if you downloaded Liftplan from this page or from its <a href="https://github.com/sofar/liftplan/releases">downloads page on GitHub</a>.</p></details>
+    <details><summary>My loom's port isn't in the list</summary><p>Check that the loom is on and the cable is in at both ends. Then click <b>Refresh</b> in the <b>Configure</b> window. If you use a USB adapter, your computer may need the driver that came with the adapter.</p><p>On Linux, your user may need permission to use the port. On Debian and Ubuntu, that means joining the <code>dialout</code> group and logging in again.</p></details>
+    <details><summary>Everything is too small or too big</summary><p>Use <b>Zoom</b> at the top of the right side. You can also hold <b>Ctrl</b> and turn the mouse wheel over the draft. On a Mac, hold <b>&#8984;</b>.</p></details>
+    <details><summary>How do I get a newer version?</summary><p>Come back to this page, download it again, and install it the same way. Your drafts stay where you saved them.</p></details>
+    <details><summary>How do I remove it?</summary><p>On Windows, open <b>Settings</b>, then <b>Apps</b>, find Liftplan and choose <b>Uninstall</b>. On a Mac, drag Liftplan from Applications to the Trash. On Linux, run <code>sudo make uninstall</code> in the folder you installed from. Your drafts are not deleted.</p></details>
+    <h3>Something isn't working</h3>
+    <p>Please <a href="https://github.com/sofar/liftplan/issues">report it on GitHub</a>. You need a free GitHub account for that. Say which computer and which loom you have, what you did, and what happened.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="https://github.com/sofar/liftplan">Source code and technical details</a></p>
+    <p>AVL and Compu-Dobby are trademarks of their owners. Liftplan has no link to AVL Looms, and AVL does not endorse it.</p>
+  </div>
+</footer>
+
+<script src="page.js"></script>
+</body>
+</html>
